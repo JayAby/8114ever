@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be My Valentine 💘</title>
+  <style>
+    :root{
+      --bg1:#fff1f6;
+      --bg2:#f3f0ff;
+      --card:#ffffffcc;
+      --text:#1f1f1f;
+      --muted:#5b5b5b;
+      --yes:#16a34a;
+      --no:#ef4444;
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+      --radius: 24px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(1200px 800px at 20% 10%, var(--bg1), transparent 55%),
+                  radial-gradient(1200px 800px at 80% 90%, var(--bg2), transparent 55%),
+                  #fff;
+      overflow:hidden;
+    }
+    .wrap{
+      width:min(920px, 92vw);
+      padding:20px;
+    }
+    .card{
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.5);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      padding:18px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid rgba(0,0,0,.06);
+    }
+    .pill{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.08);
+      color:var(--muted);
+    }
+    .stage{
+      padding:18px;
+      display:grid;
+      gap:16px;
+    }
+    .slideshow{
+      position:relative;
+      width:100%;
+      aspect-ratio: 16/9;
+      border-radius: 18px;
+      overflow:hidden;
+      background: linear-gradient(135deg, #ffe4ef, #efe9ff);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .slide{
+      position:absolute;
+      inset:0;
+      background-size:cover;
+      background-position:center;
+      opacity:0;
+      transform: scale(1.03);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .slide.active{
+      opacity:1;
+      transform: scale(1);
+    }
+    .caption{
+      position:absolute;
+      left:14px;
+      right:14px;
+      bottom:12px;
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.85);
+      border:1px solid rgba(0,0,0,.06);
+      font-size:14px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .dots{display:flex; gap:6px}
+    .dot{
+      width:8px; height:8px; border-radius:999px;
+      background: rgba(0,0,0,.2);
+    }
+    .dot.on{background: rgba(0,0,0,.55)}
+    .ctaRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      justify-content:center;
+      padding: 10px 0 4px;
+    }
+    button{
+      border:0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 650;
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,.12);
+      user-select:none;
+      touch-action: manipulation;
+    }
+    button:active{transform: scale(.98)}
+    .yes{background: var(--yes); color:#fff}
+    .no{background: #fff; color: var(--no); border: 2px solid rgba(239,68,68,.35)}
+    .center{
+      text-align:center;
+      padding: 6px 10px 18px;
+    }
+    h1{
+      margin: 6px 0 8px;
+      font-size: clamp(28px, 4.2vw, 46px);
+      letter-spacing: -0.02em;
+    }
+    p{
+      margin:0;
+      color:var(--muted);
+      font-size: clamp(14px, 2.1vw, 18px);
+      line-height:1.45;
+    }
+    .hidden{display:none !important}
+    .final{
+      padding: 20px 18px 26px;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      gap:10px;
+    }
+    .big{
+      font-size: clamp(34px, 5vw, 60px);
+      margin: 0;
+    }
+    .sub{
+      max-width: 55ch;
+    }
+
+    /* Confetti */
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:9999;
+    }
+    .confetti i{
+      position:absolute;
+      top:-12px;
+      width:10px;
+      height:16px;
+      opacity:.9;
+      transform: rotate(0deg);
+      animation: fall linear forwards;
+      border-radius: 2px;
+    }
+    @keyframes fall{
+      to{
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 1;
+      }
+    }
+
+    /* Cute floating hearts */
+    .heart{
+      position:fixed;
+      bottom:-20px;
+      font-size:16px;
+      opacity:.9;
+      animation: floatUp 5s linear forwards;
+      pointer-events:none;
+    }
+    @keyframes floatUp{
+      to{
+        transform: translateY(-110vh) translateX(var(--dx));
+        opacity:0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <header>
+        <div class="pill">💌 for my woman!</div>
+        <div class="pill" id="stepPill">Step 1 of 2</div>
+      </header>
+
+      <!-- Step 1: Slideshow -->
+      <section class="stage" id="step1">
+        <div class="slideshow" aria-label="Photo slideshow">
+          <div class="slide active" id="slide"></div>
+          <div class="caption">
+            <span id="capText">Us, but make it forever 🤍</span>
+            <span class="dots" id="dots"></span>
+          </div>
+        </div>
+
+        <div class="center">
+          <h1>Quick throwback…</h1>
+          <p>Just a tiny reminder that you’re my favourite person 🥺💗</p>
+          <div class="ctaRow" style="margin-top:14px">
+            <button class="yes" id="toQuestion">Next 💘</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Valentine Question -->
+      <section class="stage hidden" id="step2">
+        <div class="center" style="padding-top:18px">
+          <h1>Will you please be my Valentine?🥹💝</h1>
+          <p id="plea">No pressure… but also, yes pressure 😭💞</p>
+          <p id="typed" style="margin-top:10px; font-weight:600;"></p>
+        </div>
+
+        <div class="ctaRow" style="position:relative; height:80px;">
+          <button class="yes" id="yesBtn">Yes 💖</button>
+          <button class="no" id="noBtn" style="position:absolute; right: 18px;">No 😭</button>
+        </div>
+
+        <div class="center" style="padding-bottom:24px">
+          <p style="font-size:14px; opacity:.9">tap “Yes” before “No” disappears 👀</p>
+        </div>
+      </section>
+
+      <!-- Final -->
+      <section class="final hidden" id="final">
+        <p class="big">YAYYYYY!!! 💘🎉</p>
+        <p class="sub">I love you so much my Queen. Thanks for accepting to be my Val 🥹
+          See you on Saturday Queen.  
+          Happy Valentine’s, my baby 💗</p>
+        <div class="ctaRow" style="margin-top:10px">
+          <button class="yes" id="replay">Replay 🥰</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="confetti hidden" id="confetti"></div>
+
+<script>
+  // 1) ADD YOUR PHOTOS HERE (best as URL links)
+  // Option A: Put image URLs (recommended: upload to Google Drive (public), iCloud (public), Imgur, etc.)
+  // Option B: Put local file names if hosting (e.g. "img/1.jpg")
+  const PHOTOS = [
+    // Replace these with your own:
+    "1.jpeg",
+    "2.jpeg",
+    "3.jpeg",
+    "4.jpeg"
+
+  ];
+
+  const CAPTIONS = [
+    "You + Me, forever is the story 🤍",
+    "Every version of you is my fave 🥺",
+    "Yk, I love love you right? 💞",
+    "Okay… now answer my question 😭💘"
+  ];
+
+  const TYPED_LINES = [
+    "I planned to do this in person with flowers and all 🥺",
+    "But since I’m not… I made this for you, and I hope you like it 💗",
+    "With that being said…  🌝",
+    "Oreoluwa, Will you be my Valentine? 😌💘"
+];
+
+  // Elements
+  const step1 = document.getElementById("step1");
+  const step2 = document.getElementById("step2");
+  const final = document.getElementById("final");
+  const stepPill = document.getElementById("stepPill");
+
+  const slideEl = document.getElementById("slide");
+  const capText = document.getElementById("capText");
+  const dotsEl = document.getElementById("dots");
+
+  const toQuestion = document.getElementById("toQuestion");
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const plea = document.getElementById("plea");
+  const replay = document.getElementById("replay");
+  
+  // Typed message (Step 2)
+  const typedEl = document.getElementById("typed");
+  
+  function typeLines(lines){
+    if (!typedEl) return;
+    typedEl.textContent = "";
+    let line = 0, char = 0;
+
+    function tick(){
+        if(line >= lines.length) return;
+        const current = lines[line];
+
+        typedEl.textContent = current.slice(0, char);
+        char++;
+
+        if(char > current.length){
+            line++;
+            char = 0;
+            setTimeout(tick, 650);
+            return;
+        }
+        setTimeout(tick, 28);
+    }
+        tick();
+    }
+
+  // Slideshow setup
+  let idx = 0;
+  function renderDots(){
+    dotsEl.innerHTML = "";
+    for(let i=0;i<PHOTOS.length;i++){
+      const d = document.createElement("span");
+      d.className = "dot" + (i===idx ? " on" : "");
+      dotsEl.appendChild(d);
+    }
+  }
+  function showSlide(i){
+    idx = (i + PHOTOS.length) % PHOTOS.length;
+    slideEl.style.backgroundImage = `url('${PHOTOS[idx]}')`;
+    capText.textContent = CAPTIONS[idx] || "💗";
+    renderDots();
+  }
+  showSlide(0);
+
+  let timer = setInterval(()=> showSlide(idx+1), 2400);
+
+  // Navigation
+  toQuestion.addEventListener("click", ()=>{
+    clearInterval(timer);
+    step1.classList.add("hidden");
+    step2.classList.remove("hidden");
+    stepPill.textContent = "Step 2 of 2";
+    typeLines(TYPED_LINES);
+  });
+
+  // NO button: runs away + guilt-trip text
+  const noLines = [
+    "but whyyy 🥺",
+    "pick yes pls 😭",
+    "don’t do me like that 😔",
+    "i’ll cry fr 💔",
+    "okay last chanceeee 😤💗"
+  ];
+  let noCount = 0;
+
+  function moveNo(){
+    const area = step2.querySelector(".ctaRow");
+    const rect = area.getBoundingClientRect();
+    const scale = Math.max(0.55, 1 - noCount * 0.08);
+    noBtn.style.transform = `scale(${scale})`;
+    const yesScale = Math.min(1.35, 1 + noCount * 0.06);
+    yesBtn.style.transform = `scale(${yesScale})`;
+
+    // keep it inside the row
+    const pad = 10;
+    const btnRect = noBtn.getBoundingClientRect();
+    const maxX = rect.width - btnRect.width - pad;
+    const maxY = rect.height - btnRect.height - pad;
+
+    const x = Math.max(pad, Math.random() * maxX);
+    const y = Math.max(pad, Math.random() * maxY);
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    noBtn.style.right = "auto";
+
+    plea.textContent = noLines[Math.min(noCount, noLines.length-1)];
+    noCount++;
+  }
+
+  noBtn.addEventListener("mouseenter", moveNo);
+  noBtn.addEventListener("touchstart", (e)=>{ e.preventDefault(); moveNo(); }, {passive:false});
+  noBtn.addEventListener("click", (e)=>{ e.preventDefault(); moveNo(); });
+
+  // YES: show final + confetti + hearts
+  function confettiBurst(){
+    const conf = document.getElementById("confetti");
+    conf.classList.remove("hidden");
+    conf.innerHTML = "";
+
+    const pieces = 120;
+    for(let i=0;i<pieces;i++){
+      const p = document.createElement("i");
+      p.style.left = Math.random()*100 + "vw";
+      p.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+      p.style.animationDelay = (Math.random()*0.2) + "s";
+      p.style.transform = `rotate(${Math.random()*360}deg)`;
+      p.style.background = `hsl(${Math.random()*360} 85% 65%)`;
+      p.style.width = (8 + Math.random()*8) + "px";
+      p.style.height = (10 + Math.random()*14) + "px";
+      conf.appendChild(p);
+    }
+
+    setTimeout(()=> conf.classList.add("hidden"), 4200);
+  }
+
+  function floatHeart(){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = ["💗","💘","💕","💞","❤️"][Math.floor(Math.random()*5)];
+    h.style.left = (Math.random()*100) + "vw";
+    h.style.setProperty("--dx", (Math.random()*120 - 60) + "px");
+    h.style.fontSize = (14 + Math.random()*18) + "px";
+    document.body.appendChild(h);
+    setTimeout(()=> h.remove(), 5200);
+  }
+
+  let heartTimer = null;
+
+  yesBtn.addEventListener("click", ()=>{
+    step2.classList.add("hidden");
+    final.classList.remove("hidden");
+    stepPill.textContent = "💘";
+
+    confettiBurst();
+    clearInterval(heartTimer);
+    heartTimer = setInterval(floatHeart, 220);
+    setTimeout(()=> clearInterval(heartTimer), 3800);
+  });
+
+  replay.addEventListener("click", ()=>{
+    // reset
+    if (typedEl) typedEl.textContent = "";
+    noCount = 0;
+    plea.textContent = "No pressure… but also, yes pressure 😭💞";
+    noBtn.style.left = "auto";
+    noBtn.style.top = "auto";
+    noBtn.style.right = "18px";
+    yesBtn.style.transform = "scale(1)";
+    noBtn.style.transform = "scale(1)";
+    noBtn.style.left = "auto";
+    noBtn.style.top = "auto";
+    noBtn.style.right = "18px";
+
+    final.classList.add("hidden");
+    step1.classList.remove("hidden");
+    stepPill.textContent = "Step 1 of 2";
+
+    showSlide(0);
+    clearInterval(timer);
+    timer = setInterval(()=> showSlide(idx+1), 2400);
+  });
+</script>
+</body>
+</html>
